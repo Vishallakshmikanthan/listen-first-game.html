@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LISTEN FIRST: The Empathy Challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d2e;
+    --card: #22263a;
+    --card2: #2a2f45;
+    --teal: #4ecdc4;
+    --teal2: #2bb5ac;
+    --rose: #ff6b9d;
+    --gold: #ffd166;
+    --lavender: #a78bfa;
+    --mint: #6ee7b7;
+    --coral: #f87171;
+    --sky: #7dd3fc;
+    --text: #e8eaf6;
+    --muted: #8b8fa8;
+    --trust: #4ecdc4;
+    --understand: #a78bfa;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    --glow-teal: 0 0 20px rgba(78,205,196,0.3);
+    --glow-rose: 0 0 20px rgba(255,107,157,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BACKGROUND AMBIANCE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 20%, rgba(78,205,196,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 80% 80%, rgba(167,139,250,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(255,107,157,0.03) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.6s, transform 0.6s;
+  }
+  .screen.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.97);
+  }
+
+  /* ===== TITLE SCREEN ===== */
+  #titleScreen {
+    background: var(--bg);
+    flex-direction: column;
+    text-align: center;
+    padding: 40px;
+  }
+  .title-badge {
+    font-size: 12px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--teal);
+    background: rgba(78,205,196,0.1);
+    border: 1px solid rgba(78,205,196,0.3);
+    border-radius: 20px;
+    padding: 6px 18px;
+    margin-bottom: 24px;
+    display: inline-block;
+  }
+  .title-main {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 6vw, 72px);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, var(--teal), var(--lavender), var(--rose));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .title-sub {
+    font-size: clamp(14px, 2vw, 18px);
+    color: var(--muted);
+    margin-bottom: 40px;
+    font-style: italic;
+  }
+  .habit-quote {
+    font-size: 16px;
+    color: var(--gold);
+    font-style: italic;
+    margin-bottom: 48px;
+    max-width: 500px;
+    line-height: 1.6;
+    border-left: 3px solid var(--gold);
+    padding-left: 16px;
+    text-align: left;
+  }
+  .char-previews {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 48px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .char-preview {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px 20px;
+    border: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.3s;
+  }
+  .char-preview:hover {
+    border-color: var(--teal);
+    box-shadow: var(--glow-teal);
+    transform: translateY(-2px);
+  }
+  .char-preview .avatar { font-size: 32px; }
+  .char-preview .info { text-align: left; }
+  .char-preview .info .name { font-weight: 700; font-size: 14px; }
+  .char-preview .info .role { font-size: 11px; color: var(--muted); }
+  .btn-start {
+    background: linear-gradient(135deg, var(--teal), var(--teal2));
+    color: #000;
+    border: none;
+    padding: 18px 56px;
+    border-radius: 50px;
+    font-size: 18px;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    letter-spacing: 1px;
+    box-shadow: 0 8px 32px rgba(78,205,196,0.4);
+    transition: all 0.3s;
+  }
+  .btn-start:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(78,205,196,0.5);
+  }
+
+  /* ===== GAME SCREEN ===== */
+  #gameScreen {
+    background: var(--bg);
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  /* TOP BAR */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    padding: 14px 24px;
+    background: var(--surface);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    gap: 20px;
+    z-index: 20;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .meter-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+  }
+  .meter-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .meter-bar {
+    flex: 1;
+    height: 8px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px;
+    overflow: hidden;
+    min-width: 80px;
+  }
+  .meter-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .trust-fill { background: linear-gradient(90deg, var(--teal), #7ef7f0); }
+  .understand-fill { background: linear-gradient(90deg, var(--lavender), #c4b5fd); }
+  .meter-val {
+    font-size: 13px;
+    font-weight: 800;
+    min-width: 32px;
+    text-align: right;
+  }
+  .top-score {
+    background: rgba(255,209,102,0.12);
+    border: 1px solid rgba(255,209,102,0.3);
+    border-radius: 12px;
+    padding: 6px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .top-score .score-val { font-weight: 800; color: var(--gold); font-size: 18px; }
+  .top-score .score-lbl { font-size: 10px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
+  .level-badge {
+    background: var(--card2);
+    border-radius: 10px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--lavender);
+    letter-spacing: 1px;
+  }
+
+  /* MAIN AREA */
+  .game-main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* LEFT SIDEBAR - emotion tags */
+  .sidebar {
+    width: 180px;
+    background: var(--surface);
+    border-right: 1px solid rgba(255,255,255,0.05);
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .sidebar-title {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .emotion-tag {
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .emotion-tag:hover { transform: scale(1.04); }
+  .emotion-tag.selected {
+    border-color: currentColor;
+    box-shadow: 0 0 12px currentColor;
+  }
+  .e-stress { background: rgba(248,113,113,0.15); color: var(--coral); }
+  .e-fear   { background: rgba(167,139,250,0.15); color: var(--lavender); }
+  .e-sadness{ background: rgba(125,211,252,0.15); color: var(--sky); }
+  .e-hope   { background: rgba(110,231,183,0.15); color: var(--mint); }
+  .e-anger  { background: rgba(255,107,157,0.15); color: var(--rose); }
+  .e-confusion { background: rgba(255,209,102,0.15); color: var(--gold); }
+  .e-shame  { background: rgba(200,150,100,0.15); color: #e6a86e; }
+  .e-loneliness { background: rgba(78,205,196,0.15); color: var(--teal); }
+
+  .listen-more-btn {
+    background: linear-gradient(135deg, rgba(78,205,196,0.15), rgba(167,139,250,0.15));
+    border: 1.5px solid rgba(78,205,196,0.4);
+    color: var(--teal);
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Nunito', sans-serif;
+    margin-top: 8px;
+    letter-spacing: 0.5px;
+  }
+  .listen-more-btn:hover {
+    background: linear-gradient(135deg, rgba(78,205,196,0.25), rgba(167,139,250,0.25));
+    box-shadow: var(--glow-teal);
+    transform: translateY(-1px);
+  }
+  .listen-more-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* CENTER STAGE */
+  .stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    gap: 20px;
+    overflow-y: auto;
+    position: relative;
+  }
+
+  /* Character + Dialogue */
+  .scene {
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+    position: relative;
+  }
+  .character-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .character-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 52px;
+    position: relative;
+    transition: all 0.5s;
+  }
+  .character-avatar::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    transition: all 0.5s;
+  }
+  .character-avatar.happy {
+    filter: drop-shadow(0 0 16px rgba(110,231,183,0.6));
+  }
+  .character-avatar.happy::after { border-color: var(--mint); }
+  .character-avatar.neutral {}
+  .character-avatar.sad {
+    filter: drop-shadow(0 0 12px rgba(125,211,252,0.4));
+  }
+  .character-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .character-status {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+  }
+
+  .dialogue-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .dialogue-bubble {
+    background: var(--card);
+    border-radius: 0 18px 18px 18px;
+    padding: 18px 22px;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.06);
+    line-height: 1.7;
+    font-size: 15px;
+    animation: bubbleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .dialogue-bubble::before {
+    content: '';
+    position: absolute;
+    left: -10px;
+    top: 0;
+    border: 10px solid transparent;
+    border-right-color: var(--card);
+    border-top: 0;
+  }
+  @keyframes bubbleIn {
+    from { opacity: 0; transform: translateY(8px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .highlight-word {
+    background: rgba(255,209,102,0.2);
+    color: var(--gold);
+    border-radius: 4px;
+    padding: 1px 5px;
+    cursor: pointer;
+    font-weight: 700;
+    border-bottom: 1.5px dashed var(--gold);
+    transition: all 0.2s;
+    display: inline-block;
+  }
+  .highlight-word:hover {
+    background: rgba(255,209,102,0.35);
+    transform: scale(1.05);
+  }
+  .word-tooltip {
+    position: absolute;
+    background: #1a1d2e;
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 12px;
+    color: var(--gold);
+    white-space: nowrap;
+    z-index: 100;
+    pointer-events: none;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    animation: fadeIn 0.2s;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .listen-more-dialogue {
+    background: rgba(78,205,196,0.07);
+    border-radius: 0 18px 18px 18px;
+    padding: 16px 22px;
+    font-size: 14px;
+    line-height: 1.7;
+    border: 1px solid rgba(78,205,196,0.2);
+    color: #b0f4f1;
+    animation: bubbleIn 0.4s ease;
+  }
+  .listen-more-dialogue::before {
+    content: '🎧 ';
+  }
+
+  /* EMOTION DETECTION PHASE */
+  .emotion-phase {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 20px;
+    border: 1px solid rgba(167,139,250,0.2);
+  }
+  .emotion-phase-title {
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--lavender);
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .emotion-question {
+    font-size: 14px;
+    margin-bottom: 14px;
+    color: var(--muted);
+  }
+  .emotion-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .emotion-choice {
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1.5px solid rgba(255,255,255,0.1);
+    background: var(--card2);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Nunito', sans-serif;
+  }
+  .emotion-choice:hover { transform: scale(1.04); border-color: rgba(255,255,255,0.3); }
+  .emotion-choice.correct { background: rgba(110,231,183,0.2); border-color: var(--mint); color: var(--mint); }
+  .emotion-choice.wrong { background: rgba(248,113,113,0.2); border-color: var(--coral); color: var(--coral); }
+
+  /* RESPONSE BUILDER */
+  .response-section {
+    background: var(--surface);
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding: 20px 24px;
+    flex-shrink: 0;
+  }
+  .response-title {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .response-drop-zone {
+    min-height: 52px;
+    background: var(--card);
+    border-radius: 14px;
+    border: 2px dashed rgba(255,255,255,0.12);
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 14px;
+    transition: all 0.2s;
+  }
+  .response-drop-zone.drag-over {
+    border-color: var(--teal);
+    background: rgba(78,205,196,0.07);
+    box-shadow: var(--glow-teal);
+  }
+  .drop-placeholder {
+    color: var(--muted);
+    font-size: 13px;
+    font-style: italic;
+    pointer-events: none;
+  }
+  .phrase-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .phrase-chip {
+    background: var(--card2);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: grab;
+    transition: all 0.2s;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .phrase-chip:hover {
+    border-color: var(--teal);
+    background: rgba(78,205,196,0.1);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  .phrase-chip.dragging {
+    opacity: 0.5;
+    cursor: grabbing;
+  }
+  .phrase-chip.in-response {
+    background: rgba(78,205,196,0.15);
+    border-color: var(--teal);
+    color: #a0faf7;
+    cursor: pointer;
+  }
+  .phrase-chip.in-response:hover {
+    background: rgba(248,113,113,0.15);
+    border-color: var(--coral);
+    color: var(--coral);
+  }
+  .send-response-btn {
+    background: linear-gradient(135deg, var(--teal), var(--teal2));
+    color: #000;
+    border: none;
+    padding: 12px 32px;
+    border-radius: 24px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .send-response-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(78,205,196,0.4);
+  }
+  .send-response-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .skip-btn {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--muted);
+    padding: 12px 24px;
+    border-radius: 24px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    transition: all 0.2s;
+  }
+  .skip-btn:hover { border-color: var(--coral); color: var(--coral); }
+
+  /* FEEDBACK OVERLAY */
+  .feedback-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    transition: all 0.3s;
+  }
+  .feedback-overlay.hidden { opacity: 0; pointer-events: none; }
+  .feedback-card {
+    background: var(--surface);
+    border-radius: 24px;
+    padding: 40px 48px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+    animation: feedbackIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    max-width: 420px;
+    width: 90%;
+  }
+  @keyframes feedbackIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .feedback-emoji { font-size: 64px; margin-bottom: 16px; }
+  .feedback-title { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+  .feedback-msg { font-size: 14px; color: var(--muted); margin-bottom: 8px; line-height: 1.6; }
+  .feedback-score {
+    font-size: 28px;
+    font-weight: 900;
+    margin: 16px 0;
+  }
+  .score-positive { color: var(--mint); }
+  .score-negative { color: var(--coral); }
+  .feedback-next-btn {
+    background: linear-gradient(135deg, var(--teal), var(--teal2));
+    color: #000;
+    border: none;
+    padding: 14px 40px;
+    border-radius: 24px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    transition: all 0.3s;
+    margin-top: 8px;
+  }
+  .feedback-next-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(78,205,196,0.4);
+  }
+
+  /* WIN SCREEN */
+  #winScreen {
+    background: var(--bg);
+    flex-direction: column;
+    text-align: center;
+    padding: 40px;
+  }
+  .win-emoji { font-size: 80px; margin-bottom: 20px; animation: bounce 1s infinite alternate; }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+  .win-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--gold), var(--rose));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+  .win-sub { color: var(--muted); font-size: 16px; margin-bottom: 32px; }
+  .win-stats {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+  }
+  .win-stat {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 20px 28px;
+    border: 1px solid rgba(255,255,255,0.06);
+    min-width: 120px;
+  }
+  .win-stat-val { font-size: 36px; font-weight: 900; }
+  .win-stat-lbl { font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+  .lessons {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 28px 36px;
+    max-width: 560px;
+    margin: 0 auto 32px;
+    border: 1px solid rgba(78,205,196,0.15);
+    text-align: left;
+  }
+  .lessons-title { color: var(--teal); font-size: 13px; letter-spacing: 3px; text-transform: uppercase; font-weight: 700; margin-bottom: 16px; }
+  .lesson-item { display: flex; gap: 12px; margin-bottom: 12px; align-items: flex-start; font-size: 14px; line-height: 1.5; }
+  .lesson-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+  /* Floating score animation */
+  .float-score {
+    position: fixed;
+    font-size: 22px;
+    font-weight: 900;
+    pointer-events: none;
+    z-index: 300;
+    animation: floatUp 1.5s ease forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-80px) scale(1.2); }
+  }
+
+  /* Progress dots */
+  .scenario-dots {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-left: 12px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.12);
+    transition: all 0.3s;
+  }
+  .dot.done { background: var(--mint); }
+  .dot.current { background: var(--teal); width: 20px; }
+
+  /* Phase indicator */
+  .phase-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: rgba(167,139,250,0.1);
+    border-radius: 20px;
+    font-size: 11px;
+    color: var(--lavender);
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .phase-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--lavender);
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .response-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 768px) {
+    .sidebar { width: 140px; }
+    .character-avatar { width: 72px; height: 72px; font-size: 38px; }
+    .top-bar { flex-wrap: wrap; gap: 10px; }
+  }
+  @media (max-width: 580px) {
+    .sidebar { display: none; }
+    .stage { padding: 16px; }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- TITLE SCREEN -->
+<div class="screen" id="titleScreen">
+  <div>
+    <div class="title-badge">Habit 5 · Interactive Simulation</div>
+    <div class="title-main">LISTEN FIRST</div>
+    <div class="title-sub">The Empathy Challenge</div>
+    <div class="habit-quote">
+      "Seek First to Understand,<br>Then to Be Understood."<br>
+      <span style="font-size:13px; color: #8b8fa8; font-style: normal;">— Stephen R. Covey</span>
+    </div>
+    <div class="char-previews">
+      <div class="char-preview"><div class="avatar">🎓</div><div class="info"><div class="name">Aisha</div><div class="role">Stressed Student</div></div></div>
+      <div class="char-preview"><div class="avatar">👔</div><div class="info"><div class="name">Marcus</div><div class="role">Anxious Worker</div></div></div>
+      <div class="char-preview"><div class="avatar">💜</div><div class="info"><div class="name">Priya</div><div class="role">Hurt Friend</div></div></div>
+      <div class="char-preview"><div class="avatar">🏘️</div><div class="info"><div class="name">Carlos</div><div class="role">Community Voice</div></div></div>
+    </div>
+    <button class="btn-start" onclick="startGame()">▶ BEGIN CHALLENGE</button>
+  </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div class="screen hidden" id="gameScreen">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="meter-group">
+      <div class="meter-label" style="color:var(--teal)">🤝 Trust</div>
+      <div class="meter-bar"><div class="meter-fill trust-fill" id="trustBar" style="width:30%"></div></div>
+      <div class="meter-val" id="trustVal" style="color:var(--teal)">30</div>
+    </div>
+    <div class="meter-group">
+      <div class="meter-label" style="color:var(--lavender)">🧠 Understanding</div>
+      <div class="meter-bar"><div class="meter-fill understand-fill" id="understandBar" style="width:20%"></div></div>
+      <div class="meter-val" id="understandVal" style="color:var(--lavender)">20</div>
+    </div>
+    <div class="top-score">
+      <div class="score-val" id="scoreVal">0</div>
+      <div class="score-lbl">Score</div>
+    </div>
+    <div class="level-badge" id="levelBadge">LVL 1</div>
+    <div class="scenario-dots" id="scenarioDots"></div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="game-main">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-title">🏷 Detect Emotion</div>
+      <div id="emotionTagsContainer"></div>
+      <div style="height:1px; background: rgba(255,255,255,0.06); margin: 8px 0;"></div>
+      <button class="listen-more-btn" id="listenMoreBtn" onclick="listenMore()">🎧 Listen More</button>
+      <div style="font-size:11px; color:var(--muted); text-align:center; margin-top:4px; line-height:1.4;">Deeper listening = better understanding</div>
+    </div>
+
+    <!-- STAGE -->
+    <div class="stage" id="mainStage">
+      <!-- Content rendered by JS -->
+    </div>
+
+  </div>
+
+  <!-- RESPONSE BUILDER -->
+  <div class="response-section" id="responseSection">
+    <div class="response-title">💬 Build Your Response — Drag phrases to respond</div>
+    <div class="response-drop-zone" id="dropZone">
+      <span class="drop-placeholder" id="dropPlaceholder">Drag empathy phrases here to build your response...</span>
+    </div>
+    <div class="phrase-chips" id="phraseChips"></div>
+    <div class="response-row">
+      <button class="send-response-btn" id="sendBtn" onclick="sendResponse()" disabled>
+        ✉️ Send Response
+      </button>
+      <button class="skip-btn" onclick="skipResponse()">Skip (−10)</button>
+    </div>
+  </div>
+</div>
+
+<!-- WIN SCREEN -->
+<div class="screen hidden" id="winScreen">
+  <div>
+    <div class="win-emoji">🌟</div>
+    <div class="win-title">Master Listener!</div>
+    <div class="win-sub">You have completed The Empathy Challenge</div>
+    <div class="win-stats">
+      <div class="win-stat">
+        <div class="win-stat-val" id="finalScore" style="color:var(--gold)">0</div>
+        <div class="win-stat-lbl">Final Score</div>
+      </div>
+      <div class="win-stat">
+        <div class="win-stat-val" id="finalTrust" style="color:var(--teal)">0</div>
+        <div class="win-stat-lbl">Trust Built</div>
+      </div>
+      <div class="win-stat">
+        <div class="win-stat-val" id="finalUnderstand" style="color:var(--lavender)">0</div>
+        <div class="win-stat-lbl">Understanding</div>
+      </div>
+    </div>
+    <div class="lessons">
+      <div class="lessons-title">💡 What You Learned</div>
+      <div class="lesson-item"><div class="lesson-icon">👂</div><div>Listening is more powerful than reacting — true understanding requires patience.</div></div>
+      <div class="lesson-item"><div class="lesson-icon">🤝</div><div>Empathy builds trust — people open up when they feel heard and understood.</div></div>
+      <div class="lesson-item"><div class="lesson-icon">🌱</div><div>Better understanding leads to better communication and stronger relationships.</div></div>
+      <div class="lesson-item"><div class="lesson-icon">💬</div><div>The right response after deep listening creates real connection.</div></div>
+    </div>
+    <button class="btn-start" onclick="restartGame()">🔄 Play Again</button>
+  </div>
+</div>
+
+<!-- FEEDBACK OVERLAY -->
+<div class="feedback-overlay hidden" id="feedbackOverlay">
+  <div class="feedback-card">
+    <div class="feedback-emoji" id="feedbackEmoji">😊</div>
+    <div class="feedback-title" id="feedbackTitle">Great Empathy!</div>
+    <div class="feedback-msg" id="feedbackMsg">Your response showed genuine understanding.</div>
+    <div class="feedback-score" id="feedbackScore">+10</div>
+    <button class="feedback-next-btn" onclick="nextPhase()">Continue →</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// GAME DATA
+// ============================================================
+const SCENARIOS = [
+  {
+    id: 0,
+    character: { name: "Aisha", emoji: "🎓", role: "First-Year Student", color: "#f87171" },
+    level: 1,
+    levelName: "LVL 1 · Simple Emotions",
+    opening: `I don't know what's wrong with me. I used to be <span class="highlight-word" onclick="showTooltip(this,'Feeling unable to perform as you once could')">good</span> at studying, but now I just... can't <span class="highlight-word" onclick="showTooltip(this,'Paralyzed by worry about results')">focus</span>. My exams are next week and I feel completely <span class="highlight-word" onclick="showTooltip(this,'Crushed by expectations piling up')">overwhelmed</span>.`,
+    moreDialogue: `My parents think I'm fine but every night I lie awake thinking about <span class="highlight-word" onclick="showTooltip(this,'Fear of not being good enough')">failing</span>. Everyone else seems to have it together. Am I the only one who feels this <span class="highlight-word" onclick="showTooltip(this,'Cut off from others who understand')">alone</span>?`,
+    correctEmotions: ["stress", "fear"],
+    wrongEmotions: ["anger", "hope"],
+    emotionQuestion: "What emotions is Aisha experiencing?",
+    phrases: [
+      { text: "I understand how you feel", type: "empathy" },
+      { text: "That must be really difficult", type: "empathy" },
+      { text: "You're not alone in this", type: "connect" },
+      { text: "Can you tell me more?", type: "curious" },
+      { text: "You should just study harder", type: "reactive" },
+      { text: "Everyone feels that sometimes", type: "dismiss" },
+    ],
+    goodPhrases: ["empathy", "connect", "curious"],
+    badPhrases: ["reactive", "dismiss"],
+    emotionBonus: true,
+    listenBonus: 15,
+    charMoodGood: "happy",
+    charMoodBad: "sad",
+    feedbackGood: { title: "Deeply Empathetic!", msg: "Aisha felt heard and safe. Your response acknowledged her feelings without judgment.", emoji: "🌟", score: 25 },
+    feedbackNeutral: { title: "Getting There", msg: "Aisha appreciated the effort, but try to listen more before responding next time.", emoji: "😌", score: 10 },
+    feedbackBad: { title: "Missed the Moment", msg: "Jumping to solutions made Aisha feel misunderstood. Listen first, advise later.", emoji: "😔", score: -10 },
+  },
+  {
+    id: 1,
+    character: { name: "Marcus", emoji: "👔", role: "Office Worker", color: "#a78bfa" },
+    level: 2,
+    levelName: "LVL 2 · Mixed Emotions",
+    opening: `I've been at this company for 8 years. <span class="highlight-word" onclick="showTooltip(this,'Given everything to this company')">Eight years</span>. And now they're talking about "restructuring." My <span class="highlight-word" onclick="showTooltip(this,'Fear for family&apos;s stability and safety')">family</span> depends on me. I keep smiling at work but inside I'm... I don't even have words for it.`,
+    moreDialogue: `The worst part? I feel <span class="highlight-word" onclick="showTooltip(this,'Anger at feeling taken for granted')">betrayed</span>. I missed my son's recitals for this job. I worked weekends. And now this? But I also feel <span class="highlight-word" onclick="showTooltip(this,'Embarrassment at showing vulnerability')">ashamed</span> for even feeling angry. Like I should just be grateful to have a job at all.`,
+    correctEmotions: ["fear", "anger", "shame"],
+    wrongEmotions: ["hope", "sadness"],
+    emotionQuestion: "Marcus feels multiple things at once. What are they?",
+    phrases: [
+      { text: "That must be incredibly stressful", type: "empathy" },
+      { text: "8 years of loyalty deserves recognition", type: "validate" },
+      { text: "I hear how much this means to you", type: "empathy" },
+      { text: "What matters most to you right now?", type: "curious" },
+      { text: "At least you still have a job", type: "dismiss" },
+      { text: "Just start looking for a new one", type: "reactive" },
+    ],
+    goodPhrases: ["empathy", "validate", "curious"],
+    badPhrases: ["dismiss", "reactive"],
+    emotionBonus: true,
+    listenBonus: 15,
+    charMoodGood: "happy",
+    charMoodBad: "sad",
+    feedbackGood: { title: "True Understanding!", msg: "Marcus felt validated. Acknowledging both his anger AND shame was exactly what he needed.", emoji: "💙", score: 25 },
+    feedbackNeutral: { title: "Partial Understanding", msg: "You caught some of Marcus's emotions but missed the complexity. The shame layer needed attention.", emoji: "😐", score: 10 },
+    feedbackBad: { title: "Rushed Response", msg: "Marcus needed to feel heard about his loyalty, not receive practical advice right away.", emoji: "😟", score: -10 },
+  },
+  {
+    id: 2,
+    character: { name: "Priya", emoji: "💜", role: "Close Friend", color: "#ffd166" },
+    level: 2,
+    levelName: "LVL 2 · Mixed Emotions",
+    opening: `I texted you three times last week. Three times. And you just... <span class="highlight-word" onclick="showTooltip(this,'Silence that feels like rejection')">didn't reply</span>. I know you're busy, I get it. But I started wondering if I even <span class="highlight-word" onclick="showTooltip(this,'Questioning your own value to others')">matter</span> to you anymore.`,
+    moreDialogue: `It's not just about the texts. It's like every time we make plans, something comes up on your end. And I always <span class="highlight-word" onclick="showTooltip(this,'Adapting to avoid conflict, but feeling invisible')">adjust</span>. I never say anything because I don't want to be <span class="highlight-word" onclick="showTooltip(this,'Fear of being seen as needy or difficult')">difficult</span>. But it hurts. It really, really hurts.`,
+    correctEmotions: ["sadness", "loneliness", "fear"],
+    wrongEmotions: ["anger", "confusion"],
+    emotionQuestion: "What is Priya really feeling beneath her words?",
+    phrases: [
+      { text: "I'm truly sorry — you matter to me", type: "empathy" },
+      { text: "Thank you for trusting me with this", type: "validate" },
+      { text: "I didn't realize how this felt for you", type: "empathy" },
+      { text: "How can I show up better for you?", type: "curious" },
+      { text: "I was just really busy, you know that", type: "dismiss" },
+      { text: "You could have said something sooner", type: "reactive" },
+    ],
+    goodPhrases: ["empathy", "validate", "curious"],
+    badPhrases: ["dismiss", "reactive"],
+    emotionBonus: true,
+    listenBonus: 15,
+    charMoodGood: "happy",
+    charMoodBad: "sad",
+    feedbackGood: { title: "Friendship Restored!", msg: "Priya felt seen and valued. Your willingness to take responsibility deepened trust.", emoji: "💛", score: 25 },
+    feedbackNeutral: { title: "Some Progress", msg: "Priya appreciated the apology but needed more acknowledgment of her pain, not just your explanation.", emoji: "😌", score: 10 },
+    feedbackBad: { title: "Defense Activated", msg: "Responding defensively made Priya feel more alone. When someone is hurt, listen before explaining.", emoji: "💔", score: -10 },
+  },
+  {
+    id: 3,
+    character: { name: "Carlos", emoji: "🏘️", role: "Community Member", color: "#4ecdc4" },
+    level: 3,
+    levelName: "LVL 3 · Complex Situations",
+    opening: `I grew up in this neighborhood. My parents grew up here. But now with all the new buildings going up, my <span class="highlight-word" onclick="showTooltip(this,'Rising costs pushing long-time residents out')">rent</span> has doubled. Our <span class="highlight-word" onclick="showTooltip(this,'Community spaces and local culture disappearing')">community center</span> closed. It feels like we're being erased.`,
+    moreDialogue: `People tell us to just "<span class="highlight-word" onclick="showTooltip(this,'Dismissive advice that ignores systemic barriers')">move somewhere cheaper</span>" — but where? This is our <span class="highlight-word" onclick="showTooltip(this,'Roots, history, and belonging tied to a place')">home</span>. My kids go to school here. My mother is buried here. It's not just about money. It's about being <span class="highlight-word" onclick="showTooltip(this,'Invisible and unheard to those with power')">seen</span> and heard by the people making these decisions.`,
+    correctEmotions: ["sadness", "anger", "hope"],
+    wrongEmotions: ["fear", "confusion"],
+    emotionQuestion: "Carlos's situation is complex. What does he feel most deeply?",
+    phrases: [
+      { text: "Your community's history matters deeply", type: "validate" },
+      { text: "I hear how much is at stake for you", type: "empathy" },
+      { text: "That kind of loss is profound and real", type: "empathy" },
+      { text: "What would change look like for you?", type: "curious" },
+      { text: "Progress always has trade-offs", type: "dismiss" },
+      { text: "There are programs that might help", type: "reactive" },
+    ],
+    goodPhrases: ["validate", "empathy", "curious"],
+    badPhrases: ["dismiss", "reactive"],
+    emotionBonus: true,
+    listenBonus: 15,
+    charMoodGood: "happy",
+    charMoodBad: "sad",
+    feedbackGood: { title: "True Solidarity!", msg: "Carlos felt genuinely understood — not just heard but truly seen. That's real empathy.", emoji: "🌍", score: 30 },
+    feedbackNeutral: { title: "Empathy Emerging", msg: "You validated Carlos's pain, but try to acknowledge the systemic dimension of his experience.", emoji: "😌", score: 12 },
+    feedbackBad: { title: "Missing the Heart", msg: "Carlos needed to feel his community's story mattered, not receive solutions or see this minimized.", emoji: "😞", score: -10 },
+  }
+];
+
+const EMOTION_TAGS = [
+  { id: "stress", label: "😤 Stress", cls: "e-stress" },
+  { id: "fear", label: "😰 Fear", cls: "e-fear" },
+  { id: "sadness", label: "😢 Sadness", cls: "e-sadness" },
+  { id: "hope", label: "✨ Hope", cls: "e-hope" },
+  { id: "anger", label: "😠 Anger", cls: "e-anger" },
+  { id: "confusion", label: "😕 Confusion", cls: "e-confusion" },
+  { id: "shame", label: "😳 Shame", cls: "e-shame" },
+  { id: "loneliness", label: "🫥 Loneliness", cls: "e-loneliness" },
+];
+
+// ============================================================
+// GAME STATE
+// ============================================================
+let state = {
+  scenarioIdx: 0,
+  phase: "listen",  // listen | emotion | respond
+  trust: 30,
+  understanding: 20,
+  score: 0,
+  listenedMore: false,
+  selectedEmotions: [],
+  builtResponse: [],
+  emotionDetected: false,
+};
+
+// ============================================================
+// INIT
+// ============================================================
+function startGame() {
+  document.getElementById('titleScreen').classList.add('hidden');
+  document.getElementById('gameScreen').classList.remove('hidden');
+  state = { scenarioIdx:0, phase:"listen", trust:30, understanding:20, score:0, listenedMore:false, selectedEmotions:[], builtResponse:[], emotionDetected:false };
+  updateMeters();
+  renderScenario();
+}
+
+function restartGame() {
+  document.getElementById('winScreen').classList.add('hidden');
+  startGame();
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function renderScenario() {
+  const s = SCENARIOS[state.scenarioIdx];
+  state.phase = "listen";
+  state.listenedMore = false;
+  state.selectedEmotions = [];
+  state.builtResponse = [];
+  state.emotionDetected = false;
+
+  // Level badge
+  document.getElementById('levelBadge').textContent = `LVL ${s.level}`;
+
+  // Progress dots
+  const dots = document.getElementById('scenarioDots');
+  dots.innerHTML = SCENARIOS.map((_, i) =>
+    `<div class="dot ${i < state.scenarioIdx ? 'done' : i === state.scenarioIdx ? 'current' : ''}"></div>`
+  ).join('');
+
+  // Emotion tags
+  renderEmotionTags();
+
+  // Listen more button
+  document.getElementById('listenMoreBtn').disabled = false;
+
+  // Main stage
+  renderStage();
+
+  // Phrase chips
+  renderPhraseChips();
+}
+
+function renderStage() {
+  const s = SCENARIOS[state.scenarioIdx];
+  const stage = document.getElementById('mainStage');
+
+  let phaseHtml = '';
+  if (state.phase === 'listen') {
+    phaseHtml = `<div class="phase-indicator"><div class="phase-dot"></div>Listening Phase</div>`;
+  } else if (state.phase === 'emotion') {
+    phaseHtml = `<div class="phase-indicator" style="background:rgba(167,139,250,0.1);color:var(--lavender)"><div class="phase-dot" style="background:var(--lavender)"></div>Emotion Detection Phase</div>`;
+  } else {
+    phaseHtml = `<div class="phase-indicator" style="background:rgba(78,205,196,0.1);color:var(--teal)"><div class="phase-dot" style="background:var(--teal)"></div>Response Phase</div>`;
+  }
+
+  let emotionPhaseHtml = '';
+  if (state.phase === 'emotion' || state.phase === 'respond') {
+    const opts = [...s.correctEmotions, ...s.wrongEmotions].sort(() => Math.random() - 0.5);
+    emotionPhaseHtml = `
+      <div class="emotion-phase">
+        <div class="emotion-phase-title">🔍 Emotion Detection</div>
+        <div class="emotion-question">${s.emotionQuestion}</div>
+        <div class="emotion-choices">
+          ${opts.map(e => {
+            const tag = EMOTION_TAGS.find(t => t.id === e);
+            const isCorrect = s.correctEmotions.includes(e);
+            const isSelected = state.selectedEmotions.includes(e);
+            let cls = '';
+            if (state.emotionDetected && isSelected && isCorrect) cls = 'correct';
+            else if (state.emotionDetected && isSelected && !isCorrect) cls = 'wrong';
+            else if (state.emotionDetected && !isSelected && isCorrect) cls = 'correct';
+            return `<button class="emotion-choice ${cls}" onclick="selectEmotion('${e}')" ${state.emotionDetected ? 'disabled' : ''}>${tag ? tag.label : e}</button>`;
+          }).join('')}
+        </div>
+        ${!state.emotionDetected ? `<div style="margin-top:12px;"><button onclick="confirmEmotions()" style="background:var(--lavender);color:#000;border:none;padding:8px 20px;border-radius:20px;font-family:'Nunito',sans-serif;font-weight:700;cursor:pointer;font-size:13px;">Confirm Emotions</button></div>` : '<div style="margin-top:10px;font-size:13px;color:var(--mint);">✓ Emotions identified — now build your response below.</div>'}
+      </div>`;
+  }
+
+  const listenMoreHtml = state.listenedMore ?
+    `<div class="listen-more-dialogue">${s.moreDialogue}</div>` : '';
+
+  stage.innerHTML = `
+    ${phaseHtml}
+    <div class="scene">
+      <div class="character-wrap">
+        <div class="character-avatar neutral" id="charAvatar" style="background: radial-gradient(circle, ${s.character.color}22, ${s.character.color}08);">${s.character.emoji}</div>
+        <div class="character-name">${s.character.name}</div>
+        <div class="character-status" style="background:${s.character.color}18; color:${s.character.color};">${s.character.role}</div>
+      </div>
+      <div class="dialogue-col">
+        <div class="dialogue-bubble">${s.opening}</div>
+        ${listenMoreHtml}
+      </div>
+    </div>
+    ${emotionPhaseHtml}
+  `;
+
+  // Response section visibility
+  document.getElementById('responseSection').style.display = (state.phase === 'respond') ? 'block' : 'none';
+}
+
+function renderEmotionTags() {
+  const container = document.getElementById('emotionTagsContainer');
+  container.innerHTML = EMOTION_TAGS.map(t =>
+    `<div class="emotion-tag ${t.cls} ${state.selectedEmotions.includes(t.id) ? 'selected' : ''}"
+      onclick="sidebarSelectEmotion('${t.id}')">${t.label}</div>`
+  ).join('');
+}
+
+function renderPhraseChips() {
+  const s = SCENARIOS[state.scenarioIdx];
+  const chips = document.getElementById('phraseChips');
+  chips.innerHTML = s.phrases.map((p, i) =>
+    `<div class="phrase-chip" draggable="true"
+      ondragstart="dragStart(event,${i})"
+      onclick="clickAddPhrase(${i})"
+      id="chip-${i}">${p.text}</div>`
+  ).join('');
+
+  const dropZone = document.getElementById('dropZone');
+  dropZone.ondragover = e => { e.preventDefault(); dropZone.classList.add('drag-over'); };
+  dropZone.ondragleave = () => dropZone.classList.remove('drag-over');
+  dropZone.ondrop = e => { e.preventDefault(); dropZone.classList.remove('drag-over'); const idx = e.dataTransfer.getData('phraseIdx'); addToResponse(parseInt(idx)); };
+
+  updateResponseZone();
+}
+
+// ============================================================
+// DRAG / CLICK MECHANICS
+// ============================================================
+function dragStart(e, idx) {
+  e.dataTransfer.setData('phraseIdx', idx);
+  document.getElementById(`chip-${idx}`).classList.add('dragging');
+  setTimeout(() => document.getElementById(`chip-${idx}`)?.classList.remove('dragging'), 0);
+}
+
+function clickAddPhrase(idx) {
+  addToResponse(idx);
+}
+
+function addToResponse(idx) {
+  if (state.builtResponse.includes(idx)) return;
+  if (state.builtResponse.length >= 3) return; // max 3 phrases
+  state.builtResponse.push(idx);
+  updateResponseZone();
+  document.getElementById('sendBtn').disabled = false;
+}
+
+function updateResponseZone() {
+  const s = SCENARIOS[state.scenarioIdx];
+  const zone = document.getElementById('dropZone');
+  const placeholder = document.getElementById('dropPlaceholder');
+
+  if (state.builtResponse.length === 0) {
+    placeholder.style.display = 'block';
+    // Remove added chips from zone
+    zone.querySelectorAll('.phrase-chip').forEach(c => c.remove());
+  } else {
+    placeholder.style.display = 'none';
+    zone.querySelectorAll('.phrase-chip').forEach(c => c.remove());
+    state.builtResponse.forEach((idx) => {
+      const chip = document.createElement('div');
+      chip.className = 'phrase-chip in-response';
+      chip.textContent = s.phrases[idx].text;
+      chip.title = 'Click to remove';
+      chip.onclick = () => { state.builtResponse = state.builtResponse.filter(i => i !== idx); updateResponseZone(); if (state.builtResponse.length === 0) document.getElementById('sendBtn').disabled = true; };
+      zone.appendChild(chip);
+    });
+  }
+}
+
+// ============================================================
+// EMOTION SELECTION
+// ============================================================
+function sidebarSelectEmotion(id) {
+  if (state.emotionDetected) return;
+  if (state.selectedEmotions.includes(id)) {
+    state.selectedEmotions = state.selectedEmotions.filter(e => e !== id);
+  } else {
+    state.selectedEmotions.push(id);
+  }
+  renderEmotionTags();
+  // Sync with stage choices if visible
+  if (state.phase === 'emotion') renderStage();
+}
+
+function selectEmotion(id) {
+  if (state.emotionDetected) return;
+  if (state.selectedEmotions.includes(id)) {
+    state.selectedEmotions = state.selectedEmotions.filter(e => e !== id);
+  } else {
+    state.selectedEmotions.push(id);
+  }
+  renderEmotionTags();
+}
+
+function confirmEmotions() {
+  const s = SCENARIOS[state.scenarioIdx];
+  state.emotionDetected = true;
+
+  const correct = s.correctEmotions.filter(e => state.selectedEmotions.includes(e)).length;
+  const wrong = state.selectedEmotions.filter(e => !s.correctEmotions.includes(e)).length;
+  const bonus = (correct * 5) - (wrong * 3);
+
+  if (bonus > 0) {
+    state.score += bonus;
+    state.understanding = Math.min(100, state.understanding + correct * 8);
+    floatScore(`+${bonus}`, 'var(--mint)');
+  }
+
+  state.phase = 'respond';
+  updateMeters();
+  renderStage();
+  document.getElementById('responseSection').style.display = 'block';
+}
+
+// ============================================================
+// LISTEN MORE
+// ============================================================
+function listenMore() {
+  if (state.listenedMore) return;
+  const btn = document.getElementById('listenMoreBtn');
+  btn.disabled = true;
+  btn.textContent = '✓ Listened More';
+
+  state.listenedMore = true;
+  state.understanding = Math.min(100, state.understanding + 15);
+  state.score += 5;
+
+  updateMeters();
+  floatScore('+5 Deep Listen', 'var(--teal)');
+
+  if (state.phase === 'listen') {
+    state.phase = 'emotion';
+  }
+
+  renderStage();
+}
+
+// ============================================================
+// SEND RESPONSE
+// ============================================================
+function sendResponse() {
+  if (state.builtResponse.length === 0) return;
+  const s = SCENARIOS[state.scenarioIdx];
+
+  const selectedPhrases = state.builtResponse.map(i => s.phrases[i]);
+  const goodCount = selectedPhrases.filter(p => s.goodPhrases.includes(p.type)).length;
+  const badCount = selectedPhrases.filter(p => s.badPhrases.includes(p.type)).length;
+
+  let feedback, moodClass;
+  let baseScore = state.listenedMore ? s.feedbackGood.score : s.feedbackNeutral.score;
+
+  if (badCount >= 1) {
+    feedback = s.feedbackBad;
+    moodClass = s.charMoodBad;
+    const pts = feedback.score;
+    state.score = Math.max(0, state.score + pts);
+    state.trust = Math.max(0, state.trust - 10);
+    floatScore(pts, 'var(--coral)');
+  } else if (goodCount >= 2) {
+    feedback = state.listenedMore ? s.feedbackGood : s.feedbackNeutral;
+    moodClass = s.charMoodGood;
+    const pts = state.listenedMore ? feedback.score : feedback.score;
+    state.score += pts;
+    state.trust = Math.min(100, state.trust + (state.listenedMore ? 18 : 10));
+    state.understanding = Math.min(100, state.understanding + 8);
+    floatScore(`+${pts}`, 'var(--gold)');
+  } else {
+    feedback = s.feedbackNeutral;
+    moodClass = 'neutral';
+    state.score += feedback.score;
+    state.trust = Math.min(100, state.trust + 5);
+    floatScore(`+${feedback.score}`, 'var(--sky)');
+  }
+
+  // Update avatar mood
+  document.getElementById('charAvatar')?.classList.remove('happy', 'neutral', 'sad');
+  document.getElementById('charAvatar')?.classList.add(moodClass);
+
+  updateMeters();
+  showFeedback(feedback);
+}
+
+function skipResponse() {
+  const s = SCENARIOS[state.scenarioIdx];
+  state.score = Math.max(0, state.score - 10);
+  state.trust = Math.max(0, state.trust - 8);
+  floatScore('-10', 'var(--coral)');
+  updateMeters();
+  showFeedback({ title: "Skipped!", msg: "Skipping leaves people feeling unheard. Always respond with empathy.", emoji: "⏭️", score: -10 });
+}
+
+// ============================================================
+// FEEDBACK
+// ============================================================
+function showFeedback(feedback) {
+  document.getElementById('feedbackEmoji').textContent = feedback.emoji;
+  document.getElementById('feedbackTitle').textContent = feedback.title;
+  document.getElementById('feedbackMsg').textContent = feedback.msg;
+  const scoreEl = document.getElementById('feedbackScore');
+  scoreEl.textContent = feedback.score >= 0 ? `+${feedback.score}` : feedback.score;
+  scoreEl.className = 'feedback-score ' + (feedback.score >= 0 ? 'score-positive' : 'score-negative');
+  document.getElementById('feedbackOverlay').classList.remove('hidden');
+}
+
+function nextPhase() {
+  document.getElementById('feedbackOverlay').classList.add('hidden');
+  state.scenarioIdx++;
+  if (state.scenarioIdx >= SCENARIOS.length) {
+    endGame();
+  } else {
+    state.phase = 'listen';
+    renderScenario();
+  }
+}
+
+function endGame() {
+  document.getElementById('gameScreen').classList.add('hidden');
+  document.getElementById('winScreen').classList.remove('hidden');
+  document.getElementById('finalScore').textContent = state.score;
+  document.getElementById('finalTrust').textContent = state.trust + '%';
+  document.getElementById('finalUnderstand').textContent = state.understanding + '%';
+}
+
+// ============================================================
+// TOOLTIP
+// ============================================================
+let activeTooltip = null;
+function showTooltip(el, text) {
+  if (activeTooltip) activeTooltip.remove();
+  const tip = document.createElement('div');
+  tip.className = 'word-tooltip';
+  tip.textContent = text;
+  el.appendChild(tip);
+  activeTooltip = tip;
+  setTimeout(() => { tip.remove(); if (activeTooltip === tip) activeTooltip = null; }, 2800);
+
+  // Small understanding boost for exploring words
+  state.understanding = Math.min(100, state.understanding + 2);
+  updateMeters();
+}
+
+// ============================================================
+// METERS
+// ============================================================
+function updateMeters() {
+  const trust = Math.max(0, Math.min(100, state.trust));
+  const understand = Math.max(0, Math.min(100, state.understanding));
+  document.getElementById('trustBar').style.width = trust + '%';
+  document.getElementById('trustVal').textContent = trust;
+  document.getElementById('understandBar').style.width = understand + '%';
+  document.getElementById('understandVal').textContent = understand;
+  document.getElementById('scoreVal').textContent = state.score;
+}
+
+// ============================================================
+// FLOAT SCORE ANIMATION
+// ============================================================
+function floatScore(val, color) {
+  const el = document.createElement('div');
+  el.className = 'float-score';
+  el.textContent = (typeof val === 'number' && val > 0 ? '+' : '') + val;
+  el.style.color = color;
+  el.style.left = (50 + Math.random() * 20 - 10) + '%';
+  el.style.top = '20%';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1500);
+}
+
+// ============================================================
+// CLICK OUTSIDE TOOLTIP DISMISS
+// ============================================================
+document.addEventListener('click', e => {
+  if (!e.target.classList.contains('highlight-word') && activeTooltip) {
+    activeTooltip.remove(); activeTooltip = null;
+  }
+});
+
+// ============================================================
+// PHASE ADVANCE ON STAGE CLICK (if in listen phase)
+// ============================================================
+document.getElementById('mainStage')?.addEventListener('click', () => {
+  if (state.phase === 'listen' && !state.listenedMore) {
+    // Gentle nudge after a bit
+  }
+});
+
+// Kick off: advance from listen to emotion if user has read enough
+setTimeout(() => {
+  // Auto-show emotion phase prompt after 6s in listen phase
+}, 6000);
+</script>
+</body>
+</html>
